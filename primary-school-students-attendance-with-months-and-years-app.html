@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Class Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF6EC;
+    --board:#20402F;
+    --board-2:#2B4F3B;
+    --chalk:#F1EADA;
+    --accent:#E8B94A;
+    --present:#5E9E76;
+    --present-bg:#E4F0E5;
+    --absent:#C1553B;
+    --absent-bg:#F7E4DE;
+    --late:#5B84A6;
+    --late-bg:#E4EDF4;
+    --holiday:#9B8AB0;
+    --holiday-bg:#EBE6F1;
+    --weekend:#DEDACB;
+    --ink:#2A2A22;
+    --ink-soft:#6B6A5F;
+    --line:#D8D2BE;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Nunito Sans', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:1180px;margin:0 auto;padding:0 0 3rem;}
+
+  /* header */
+  .board{
+    background:var(--board);
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,0.03) 0, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(255,255,255,0.03) 0, transparent 40%);
+    color:var(--chalk);
+    padding:1.6rem 2rem 1.9rem;
+    border-radius:0 0 22px 22px;
+    position:relative;
+  }
+  .board::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;bottom:-9px;
+    height:9px;
+    background:repeating-linear-gradient(90deg, var(--accent) 0 14px, transparent 14px 28px);
+    opacity:.75;
+    border-radius:0 0 10px 10px;
+  }
+  .board-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:.7rem;}
+  .brand-mark{
+    width:40px;height:40px;border-radius:10px;
+    background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fredoka',sans-serif;font-weight:600;color:var(--board);font-size:18px;
+    flex-shrink:0;
+  }
+  h1{
+    font-family:'Fredoka',sans-serif;font-weight:600;
+    font-size:1.5rem;margin:0;letter-spacing:.2px;
+  }
+  .subtitle{margin:2px 0 0;font-size:.85rem;color:#C9CDBE;}
+  .board-controls{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;}
+  .board input[type=text], .board input[type=number]{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.18);
+    color:var(--chalk);
+    border-radius:8px;
+    padding:.5rem .7rem;
+    font-family:'Nunito Sans',sans-serif;
+    font-size:.85rem;
+    outline:none;
+  }
+  .board input::placeholder{color:#B7BCAA;}
+  .board input[type=number]{width:5.5rem;}
+
+  /* tabs */
+  .tabs-wrap{
+    margin:-1.1rem 1.4rem 0;
+    background:var(--card);
+    border-radius:14px;
+    box-shadow:0 6px 18px rgba(32,64,47,.08);
+    display:flex;
+    overflow-x:auto;
+    padding:.4rem;
+    gap:.25rem;
+    position:relative;
+    z-index:2;
+  }
+  .tab{
+    flex:1 0 auto;
+    text-align:center;
+    padding:.55rem .4rem;
+    border-radius:9px;
+    font-family:'Fredoka',sans-serif;font-weight:500;
+    font-size:.82rem;
+    color:var(--ink-soft);
+    cursor:pointer;
+    user-select:none;
+    white-space:nowrap;
+    transition:background .15s,color .15s;
+  }
+  .tab:hover{background:var(--present-bg);}
+  .tab.active{background:var(--board);color:var(--chalk);}
+  .tab.report{color:var(--board);font-weight:700;border-left:1px solid var(--line);margin-left:.25rem;padding-left:.9rem;}
+  .tab.report.active{background:var(--accent);color:var(--board);}
+
+  /* main panel */
+  .panel{margin:1.4rem 1.4rem 0;background:var(--card);border-radius:16px;padding:1.4rem 1.5rem 1.6rem;box-shadow:0 2px 10px rgba(32,64,47,.05);}
+
+  .roster-add{display:flex;gap:.5rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center;}
+  .roster-add input[type=text]{
+    flex:1;min-width:200px;
+    padding:.55rem .8rem;
+    border-radius:9px;
+    border:1px solid var(--line);
+    font-size:.9rem;
+    outline:none;
+    background:var(--paper);
+  }
+  .roster-add input[type=text]:focus{border-color:var(--present);}
+  .btn{
+    font-family:'Nunito Sans',sans-serif;
+    font-weight:700;font-size:.85rem;
+    padding:.55rem 1.1rem;
+    border-radius:9px;border:none;
+    background:var(--board);color:var(--chalk);
+    cursor:pointer;
+  }
+  .btn:hover{background:var(--board-2);}
+  .btn.ghost{background:transparent;color:var(--board);border:1px solid var(--line);}
+  .btn.ghost:hover{background:var(--paper);}
+
+  .legend{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;font-size:.78rem;color:var(--ink-soft);}
+  .legend span{display:inline-flex;align-items:center;gap:.35rem;}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+
+  .grid-scroll{overflow-x:auto;border-radius:10px;border:1px solid var(--line);}
+  table{border-collapse:collapse;width:100%;font-size:.78rem;}
+  thead th{
+    background:var(--paper);
+    position:sticky;top:0;
+    font-weight:700;color:var(--ink-soft);
+    padding:.5rem .3rem;
+    border-bottom:1px solid var(--line);
+    text-align:center;
+  }
+  th.name-col, td.name-col{
+    text-align:left;position:sticky;left:0;background:var(--card);
+    padding:.5rem .8rem;min-width:150px;border-right:1px solid var(--line);z-index:1;
+    font-weight:700;
+  }
+  thead th.name-col{background:var(--paper);z-index:3;}
+  tbody tr:nth-child(even) td.name-col{background:#FBFAF5;}
+  tbody tr:nth-child(even) td.day-cell{background:#FBFAF5;}
+  td{border-bottom:1px solid var(--line);text-align:center;}
+  td.day-cell{
+    width:28px;height:30px;cursor:pointer;
+    font-weight:700;color:var(--ink-soft);
+    user-select:none;
+  }
+  td.day-cell.weekend{background:var(--weekend);color:#A6A18C;cursor:default;}
+  td.day-cell[data-status="P"]{background:var(--present-bg);color:var(--present);}
+  td.day-cell[data-status="A"]{background:var(--absent-bg);color:var(--absent);}
+  td.day-cell[data-status="L"]{background:var(--late-bg);color:var(--late);}
+  td.day-cell[data-status="H"]{background:var(--holiday-bg);color:var(--holiday);}
+  td.pct-col{font-weight:700;min-width:56px;color:var(--board);}
+  td.remove-col{width:30px;color:#C9C3AE;cursor:pointer;font-size:1rem;}
+  td.remove-col:hover{color:var(--absent);}
+  .weekday-label{font-size:.62rem;font-weight:400;display:block;color:var(--ink-soft);}
+
+  .empty-state{padding:2.4rem 1rem;text-align:center;color:var(--ink-soft);}
+  .empty-state .big{font-family:'Fredoka',sans-serif;font-size:1.05rem;color:var(--ink);margin-bottom:.3rem;}
+
+  /* report */
+  .report-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1.4rem;}
+  .rcard{background:var(--paper);border-radius:10px;padding:.9rem 1rem;}
+  .rcard .label{font-size:.72rem;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+  .rcard .value{font-family:'Fredoka',sans-serif;font-size:1.5rem;color:var(--board);margin-top:.15rem;}
+
+  .bars{display:flex;flex-direction:column;gap:.6rem;}
+  .bar-row{display:grid;grid-template-columns:130px 1fr 46px;align-items:center;gap:.7rem;font-size:.8rem;}
+  .bar-track{background:var(--weekend);border-radius:6px;height:12px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--present);border-radius:6px;}
+
+  .month-table td, .month-table th{padding:.4rem .35rem;text-align:center;font-size:.75rem;}
+  .month-table td.name-col{text-align:left;}
+
+  footer{text-align:center;color:var(--ink-soft);font-size:.72rem;padding:1.4rem 1rem 0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="board">
+    <div class="board-top">
+      <div class="brand">
+        <div class="brand-mark">R</div>
+        <div>
+          <h1 id="schoolTitle">Class register</h1>
+          <p class="subtitle" id="schoolSubtitle">Attendance, term by term</p>
+        </div>
+      </div>
+      <div class="board-controls">
+        <input type="text" id="schoolNameInput" placeholder="Class or school name">
+        <input type="number" id="yearInput" placeholder="Year">
+        <button class="btn ghost" id="saveMetaBtn" style="background:transparent;color:var(--chalk);border-color:rgba(255,255,255,.3)">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap" id="tabsWrap"></div>
+
+  <div class="panel" id="panel"></div>
+
+  <footer>Tap a weekday cell to cycle Present → Absent → Late → Holiday → blank. Saved automatically.</footer>
+</div>
+
+<script>
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const STATUS_CYCLE = [null,"P","A","L","H"];
+const STATUS_LABEL = {P:"Present",A:"Absent",L:"Late",H:"Holiday"};
+
+let state = {
+  meta: { schoolName: "", year: new Date().getFullYear() },
+  students: [],
+  attendance: {}
+};
+let activeTab = 0;
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+async function loadState(){
+  try{
+    const meta = await window.storage.get('meta');
+    if(meta) state.meta = JSON.parse(meta.value);
+  }catch(e){}
+  try{
+    const students = await window.storage.get('students');
+    if(students) state.students = JSON.parse(students.value);
+  }catch(e){}
+  try{
+    const att = await window.storage.get('attendance-'+state.meta.year);
+    if(att) state.attendance = JSON.parse(att.value);
+  }catch(e){ state.attendance = {}; }
+  render();
+}
+
+async function saveMeta(){
+  try{ await window.storage.set('meta', JSON.stringify(state.meta)); }catch(e){}
+}
+async function saveStudents(){
+  try{ await window.storage.set('students', JSON.stringify(state.students)); }catch(e){}
+}
+async function saveAttendance(){
+  try{ await window.storage.set('attendance-'+state.meta.year, JSON.stringify(state.attendance)); }catch(e){}
+}
+
+function daysInMonth(year, monthIdx){ return new Date(year, monthIdx+1, 0).getDate(); }
+function isWeekend(year, monthIdx, day){
+  const d = new Date(year, monthIdx, day).getDay();
+  return d===0 || d===6;
+}
+function weekdayLetter(year, monthIdx, day){
+  return ["S","M","T","W","T","F","S"][new Date(year, monthIdx, day).getDay()];
+}
+
+function getStatus(studentId, monthIdx, day){
+  return state.attendance?.[studentId]?.[monthIdx]?.[day] || null;
+}
+function setStatus(studentId, monthIdx, day, status){
+  if(!state.attendance[studentId]) state.attendance[studentId] = {};
+  if(!state.attendance[studentId][monthIdx]) state.attendance[studentId][monthIdx] = {};
+  if(status===null) delete state.attendance[studentId][monthIdx][day];
+  else state.attendance[studentId][monthIdx][day] = status;
+  saveAttendance();
+}
+
+function monthStats(studentId, monthIdx){
+  const dim = daysInMonth(state.meta.year, monthIdx);
+  let present=0, absent=0, late=0, counted=0;
+  for(let d=1; d<=dim; d++){
+    if(isWeekend(state.meta.year, monthIdx, d)) continue;
+    const s = getStatus(studentId, monthIdx, d);
+    if(s==="H") continue;
+    if(s==="P"){present++;counted++;}
+    else if(s==="A"){absent++;counted++;}
+    else if(s==="L"){late++;counted++;}
+  }
+  const pct = counted>0 ? Math.round(((present+late)/counted)*100) : null;
+  return {present, absent, late, counted, pct};
+}
+
+function yearStats(studentId){
+  let totalPresentLike=0, totalCounted=0;
+  for(let m=0;m<12;m++){
+    const s = monthStats(studentId, m);
+    totalPresentLike += s.present+s.late;
+    totalCounted += s.counted;
+  }
+  return totalCounted>0 ? Math.round((totalPresentLike/totalCounted)*100) : null;
+}
+
+function renderTabs(){
+  const wrap = document.getElementById('tabsWrap');
+  wrap.innerHTML = "";
+  MONTHS.forEach((m, idx) => {
+    const t = document.createElement('div');
+    t.className = 'tab' + (activeTab===idx ? ' active' : '');
+    t.textContent = m.slice(0,3);
+    t.onclick = () => { activeTab = idx; render(); };
+    wrap.appendChild(t);
+  });
+  const r = document.createElement('div');
+  r.className = 'tab report' + (activeTab===12 ? ' active' : '');
+  r.textContent = 'Report';
+  r.onclick = () => { activeTab = 12; render(); };
+  wrap.appendChild(r);
+}
+
+function addStudent(name){
+  if(!name.trim()) return;
+  state.students.push({id: uid(), name: name.trim()});
+  saveStudents();
+  render();
+}
+function removeStudent(id){
+  state.students = state.students.filter(s=>s.id!==id);
+  delete state.attendance[id];
+  saveStudents();
+  saveAttendance();
+  render();
+}
+
+function renderMonthPanel(){
+  const panel = document.getElementById('panel');
+  const monthIdx = activeTab;
+  const dim = daysInMonth(state.meta.year, monthIdx);
+
+  let html = `
+    <div class="roster-add">
+      <input type="text" id="newStudentInput" placeholder="Add a student's name">
+      <button class="btn" id="addStudentBtn">Add student</button>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--present)"></span>Present</span>
+      <span><span class="dot" style="background:var(--absent)"></span>Absent</span>
+      <span><span class="dot" style="background:var(--late)"></span>Late</span>
+      <span><span class="dot" style="background:var(--holiday)"></span>Holiday</span>
+      <span><span class="dot" style="background:var(--weekend)"></span>Weekend</span>
+    </div>
+  `;
+
+  if(state.students.length===0){
+    html += `<div class="empty-state"><div class="big">No students yet</div>Add your first student above to start marking ${MONTHS[monthIdx]}'s attendance.</div>`;
+    panel.innerHTML = html;
+    document.getElementById('addStudentBtn').onclick = () => {
+      const input = document.getElementById('newStudentInput');
+      addStudent(input.value); input.value='';
+    };
+    return;
+  }
+
+  html += `<div class="grid-scroll"><table><thead><tr><th class="name-col">Student</th>`;
+  for(let d=1; d<=dim; d++){
+    html += `<th class="${isWeekend(state.meta.year,monthIdx,d)?'weekend':''}">${d}<span class="weekday-label">${weekdayLetter(state.meta.year,monthIdx,d)}</span></th>`;
+  }
+  html += `<th>%</th><th></th></tr></thead><tbody>`;
+
+  state.students.forEach(st => {
+    const stats = monthStats(st.id, monthIdx);
+    html += `<tr><td class="name-col">${escapeHtml(st.name)}</td>`;
+    for(let d=1; d<=dim; d++){
+      const weekend = isWeekend(state.meta.year, monthIdx, d);
+      const status = getStatus(st.id, monthIdx, d);
+      html += `<td class="day-cell ${weekend?'weekend':''}" data-status="${status||''}" data-student="${st.id}" data-day="${d}" data-weekend="${weekend}">${status||''}</td>`;
+    }
+    html += `<td class="pct-col">${stats.pct!==null ? stats.pct+'%' : '—'}</td>`;
+    html += `<td class="remove-col" data-remove="${st.id}" title="Remove student">×</td>`;
+    html += `</tr>`;
+  });
+  html += `</tbody></table></div>`;
+
+  panel.innerHTML = html;
+
+  document.getElementById('addStudentBtn').onclick = () => {
+    const input = document.getElementById('newStudentInput');
+    addStudent(input.value); input.value='';
+  };
+  document.getElementById('newStudentInput').addEventListener('keydown', e => {
+    if(e.key==='Enter'){ addStudent(e.target.value); e.target.value=''; }
+  });
+
+  panel.querySelectorAll('.day-cell').forEach(cell => {
+    if(cell.dataset.weekend==='true') return;
+    cell.addEventListener('click', () => {
+      const sid = cell.dataset.student;
+      const day = parseInt(cell.dataset.day);
+      const current = cell.dataset.status || null;
+      const nextIdx = (STATUS_CYCLE.indexOf(current)+1) % STATUS_CYCLE.length;
+      const next = STATUS_CYCLE[nextIdx];
+      setStatus(sid, monthIdx, day, next);
+      cell.dataset.status = next || '';
+      cell.textContent = next || '';
+      const stats = monthStats(sid, monthIdx);
+      const row = cell.closest('tr');
+      row.querySelector('.pct-col').textContent = stats.pct!==null ? stats.pct+'%' : '—';
+    });
+  });
+
+  panel.querySelectorAll('[data-remove]').forEach(el => {
+    el.addEventListener('click', () => {
+      if(confirm('Remove this student from the register?')) removeStudent(el.dataset.remove);
+    });
+  });
+}
+
+function renderReportPanel(){
+  const panel = document.getElementById('panel');
+  if(state.students.length===0){
+    panel.innerHTML = `<div class="empty-state"><div class="big">Nothing to report yet</div>Add students and mark attendance to see the yearly summary.</div>`;
+    return;
+  }
+
+  const classAvg = Math.round(
+    state.students.reduce((sum,s)=>{ const y=yearStats(s.id); return sum + (y||0); },0) / state.students.length
+  );
+  const bestStudent = [...state.students].map(s=>({name:s.name, pct:yearStats(s.id)})).sort((a,b)=>(b.pct||0)-(a.pct||0))[0];
+
+  let html = `
+    <div class="report-cards">
+      <div class="rcard"><div class="label">Class average</div><div class="value">${isNaN(classAvg)?'—':classAvg+'%'}</div></div>
+      <div class="rcard"><div class="label">Students</div><div class="value">${state.students.length}</div></div>
+      <div class="rcard"><div class="label">Top attendance</div><div class="value" style="font-size:1.1rem;">${bestStudent && bestStudent.pct!==null ? escapeHtml(bestStudent.name) : '—'}</div></div>
+      <div class="rcard"><div class="label">Year</div><div class="value">${state.meta.year}</div></div>
+    </div>
+    <div class="bars">
+  `;
+  state.students.forEach(st => {
+    const pct = yearStats(st.id);
+    html += `
+      <div class="bar-row">
+        <span>${escapeHtml(st.name)}</span>
+        <span class="bar-track"><span class="bar-fill" style="width:${pct||0}%"></span></span>
+        <span>${pct!==null ? pct+'%' : '—'}</span>
+      </div>
+    `;
+  });
+  html += `</div>`;
+
+  html += `<div class="grid-scroll" style="margin-top:1.6rem;"><table class="month-table"><thead><tr><th class="name-col">Student</th>`;
+  MONTHS.forEach(m => html += `<th>${m.slice(0,3)}</th>`);
+  html += `<th>Year</th></tr></thead><tbody>`;
+  state.students.forEach(st => {
+    html += `<tr><td class="name-col">${escapeHtml(st.name)}</td>`;
+    for(let m=0;m<12;m++){
+      const stats = monthStats(st.id, m);
+      html += `<td>${stats.pct!==null ? stats.pct+'%' : '—'}</td>`;
+    }
+    html += `<td style="font-weight:700;color:var(--board)">${yearStats(st.id)!==null ? yearStats(st.id)+'%' : '—'}</td></tr>`;
+  });
+  html += `</tbody></table></div>`;
+
+  panel.innerHTML = html;
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function render(){
+  renderTabs();
+  if(activeTab===12) renderReportPanel();
+  else renderMonthPanel();
+
+  document.getElementById('schoolNameInput').value = state.meta.schoolName || '';
+  document.getElementById('yearInput').value = state.meta.year;
+  document.getElementById('schoolTitle').textContent = state.meta.schoolName || 'Class register';
+  document.getElementById('schoolSubtitle').textContent = 'Attendance, term by term · ' + state.meta.year;
+}
+
+document.getElementById('saveMetaBtn').onclick = async () => {
+  state.meta.schoolName = document.getElementById('schoolNameInput').value;
+  const newYear = parseInt(document.getElementById('yearInput').value) || state.meta.year;
+  const yearChanged = newYear !== state.meta.year;
+  state.meta.year = newYear;
+  await saveMeta();
+  if(yearChanged){
+    try{
+      const att = await window.storage.get('attendance-'+state.meta.year);
+      state.attendance = att ? JSON.parse(att.value) : {};
+    }catch(e){ state.attendance = {}; }
+  }
+  render();
+};
+
+loadState();
+</script>
+</body>
+</html>
